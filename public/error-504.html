@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hết thời gian chờ - SuperWin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); }
+        .slow-pulse { animation: pulse 3s infinite; }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-12 text-center">
+            <!-- Icon -->
+            <div class="mb-8">
+                <div class="inline-flex items-center justify-center w-24 h-24 bg-yellow-100 rounded-full mb-6">
+                    <i class="fas fa-hourglass-half text-yellow-600 text-3xl slow-pulse"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Hết thời gian chờ
+                </h1>
+                <p class="text-xl text-gray-600 mb-8">
+                    Máy chủ mất quá nhiều thời gian để phản hồi. Có thể do tải cao hoặc bảo trì.
+                </p>
+            </div>
+
+            <!-- Error Info -->
+            <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6 mb-8">
+                <div class="flex items-center justify-center mb-3">
+                    <i class="fas fa-clock text-yellow-600 mr-2"></i>
+                    <span class="font-bold text-yellow-800">Mã lỗi: 504 - Gateway Timeout</span>
+                </div>
+                <p class="text-yellow-700 mb-4">
+                    Máy chủ không phản hồi trong thời gian cho phép
+                </p>
+                <div class="text-sm text-yellow-600">
+                    <p><strong>Thời gian:</strong> <span id="timeout-time"></span></p>
+                    <p><strong>Nguyên nhân có thể:</strong> Tải cao, bảo trì, hoặc cập nhật hệ thống</p>
+                </div>
+            </div>
+
+            <!-- Possible causes -->
+            <div class="text-left mb-8">
+                <h3 class="font-bold text-gray-900 mb-4">Nguyên nhân có thể:</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-users text-blue-500 mr-2"></i>
+                            <span class="font-medium">Tải cao</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Nhiều người dùng truy cập cùng lúc</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-database text-green-500 mr-2"></i>
+                            <span class="font-medium">Cơ sở dữ liệu</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Truy vấn phức tạp đang xử lý</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-sync-alt text-orange-500 mr-2"></i>
+                            <span class="font-medium">Cập nhật</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Hệ thống đang được cập nhật</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-network-wired text-purple-500 mr-2"></i>
+                            <span class="font-medium">Mạng</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Vấn đề kết nối mạng</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto retry -->
+            <div class="bg-blue-100 rounded-lg p-4 mb-6">
+                <p class="text-blue-800">
+                    <i class="fas fa-sync-alt fa-spin mr-2"></i>
+                    Hệ thống sẽ tự động thử lại sau <span id="countdown" class="font-bold">45</span> giây
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="space-y-4">
+                <button onclick="retryConnection()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-4 px-8 rounded-xl transition-all duration-200 transform hover:scale-105">
+                    <i class="fas fa-redo mr-2"></i>
+                    Thử lại ngay
+                </button>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="/emergency.html" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-4 rounded-lg transition-colors text-center">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Chi tiết
+                    </a>
+                    <button onclick="location.reload()" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold py-3 px-4 rounded-lg transition-colors">
+                        <i class="fas fa-refresh mr-1"></i>
+                        Làm mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <p class="text-sm text-gray-500 mb-3">Vấn đề kéo dài? Liên hệ ngay:</p>
+                <div class="flex justify-center space-x-6">
+                    <a href="tel:1900xxxx" class="flex items-center text-red-600 hover:text-red-800 font-semibold">
+                        <i class="fas fa-phone mr-2"></i>
+                        1900 xxxx
+                    </a>
+                    <a href="mailto:support@superwin.vn" class="flex items-center text-blue-600 hover:text-blue-800 font-semibold">
+                        <i class="fas fa-envelope mr-2"></i>
+                        Gửi email
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current time
+        document.getElementById('timeout-time').textContent = new Date().toLocaleString('vi-VN');
+        
+        // Countdown timer (45 seconds)
+        let countdown = 45;
+        const countdownElement = document.getElementById('countdown');
+        
+        function updateCountdown() {
+            countdown--;
+            countdownElement.textContent = countdown;
+            
+            if (countdown <= 0) {
+                retryConnection();
+            }
+        }
+        
+        function retryConnection() {
+            // Show loading state
+            const button = document.querySelector('button[onclick="retryConnection()"]');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Đang thử...';
+            button.disabled = true;
+            
+            // Try to connect
+            fetch('/', { 
+                method: 'HEAD',
+                cache: 'no-cache',
+                timeout: 10000
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Success - redirect to main site
+                    window.location.href = '/';
+                } else {
+                    // Still issues
+                    resetRetry(button, originalText);
+                }
+            })
+            .catch(() => {
+                // Still down
+                resetRetry(button, originalText);
+            });
+        }
+        
+        function resetRetry(button, originalText) {
+            button.innerHTML = originalText;
+            button.disabled = false;
+            countdown = 45; // Reset countdown
+        }
+        
+        // Start countdown
+        setInterval(updateCountdown, 1000);
+        
+        // Auto check every 20 seconds
+        setInterval(() => {
+            if (countdown > 35) { // Only auto-check if not recently tried
+                retryConnection();
+            }
+        }, 20000);
+    </script>
+</body>
+</html>
